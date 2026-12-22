@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+# Dati di mercato e stato personale: restano sul tuo computer
+dati/
+stato/
