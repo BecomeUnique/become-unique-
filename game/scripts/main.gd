@@ -32,6 +32,8 @@ func _ready() -> void:
 	add_child(sfx)
 	hud = Hud.new()
 	add_child(hud)
+	get_window().size_changed.connect(_fit_window)
+	_fit_window()
 	hud.begin_pressed.connect(_begin)
 	hud.split_pressed.connect(split)
 	hud.undo_pressed.connect(undo)
@@ -41,6 +43,21 @@ func _ready() -> void:
 		index = clampi(config.get_value("game", "level", 0), 0, Levels.ALL.size() - 1)
 	load_level(index)
 	hud.fade(0.0, 1.8)
+
+
+## Keeps buttons finger-sized on phones, and spares their GPU the full pixel density.
+func _fit_window() -> void:
+	var window := get_window()
+	var density := maxf(1.0, DisplayServer.screen_get_scale()) if OS.has_feature("web") else 1.0
+	var area := Vector2(window.size) / density
+	var zoom := 1.0
+	if area.x < 500.0:
+		zoom = area.x / 500.0
+	elif area.y > 800.0:
+		zoom = area.y / 800.0
+	window.content_scale_size = Vector2i((area / zoom).round())
+	window.scaling_3d_scale = clampf(1.6 / density, 0.5, 1.0)
+	hud.set_narrow(area.x < area.y)
 
 
 func load_level(which: int) -> void:
@@ -209,31 +226,39 @@ func _process(delta: float) -> void:
 func _build_world() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.34, 0.355, 0.47)
+	env.background_color = Color(0.27, 0.285, 0.39)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.42, 0.46, 0.66)
-	env.ambient_light_energy = 0.42
+	env.ambient_light_energy = 0.3
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.36, 0.375, 0.48)
-	env.fog_density = 0.0052
+	env.fog_light_color = Color(0.27, 0.285, 0.39)
+	env.fog_density = 0.0045
 	env.fog_sky_affect = 0.0
 	env.fog_height = -13.0
-	env.fog_height_density = 0.09
+	env.fog_height_density = 0.07
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
 
 	var sun := DirectionalLight3D.new()
-	sun.look_at_from_position(Vector3(-0.85, 1.0, 0.42), Vector3.ZERO)
+	sun.look_at_from_position(Vector3(-0.95, 1.0, -0.3), Vector3.ZERO)
 	sun.light_color = Color(1.0, 0.985, 0.95)
-	sun.light_energy = 2.1
+	sun.light_energy = 1.25
 	sun.shadow_enabled = true
 	sun.shadow_blur = 1.2
 	sun.shadow_bias = 0.06
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 150.0
 	add_child(sun)
+
+	# A faint light from the lens side keeps some texture on the dark fronts.
+	var fill := DirectionalLight3D.new()
+	fill.look_at_from_position(Vector3(-0.5, 0.35, 1.0), Vector3.ZERO)
+	fill.light_color = Color(0.7, 0.76, 1.0)
+	fill.light_energy = 0.13
+	fill.light_specular = 0.0
+	add_child(fill)
 
 	_camera = Camera3D.new()
 	_camera.fov = 24.0

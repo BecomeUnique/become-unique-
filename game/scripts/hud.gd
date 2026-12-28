@@ -29,6 +29,8 @@ func _ready() -> void:
 	_fill(_title)
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	box.anchor_top = 0.24
+	box.anchor_bottom = 0.24
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	box.add_theme_constant_override("separation", 18)
@@ -62,7 +64,7 @@ func _ready() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fill(_fade)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	show_title("MONOLITE", "Tocca per entrare")
+	show_title("MONOLITE", "Tocca per entrare" if DisplayServer.is_touchscreen_available() else "Clicca per entrare.  WASD o clic per camminare")
 
 
 func show_title(heading: String, sub: String) -> void:
@@ -70,6 +72,10 @@ func show_title(heading: String, sub: String) -> void:
 	_sub.text = sub
 	_title.visible = true
 	_bar.visible = false
+
+
+func set_narrow(narrow: bool) -> void:
+	_heading.add_theme_font_size_override("font_size", 46 if narrow else 64)
 
 
 func hide_title() -> void:
@@ -110,7 +116,7 @@ func _fill(node: Control) -> void:
 
 func _label(parent: Node, size: int, weight: int) -> Label:
 	var label := Label.new()
-	label.add_theme_font_override("font", Type.wide(weight))
+	label.add_theme_font_override("font", Type.wide(weight, size / 8 if weight > 400 else 1))
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", Color(0.95, 0.96, 0.98))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))

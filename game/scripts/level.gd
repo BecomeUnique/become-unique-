@@ -41,6 +41,9 @@ func _ready() -> void:
 	_build_scenery()
 	_region = NavigationRegion3D.new()
 	add_child(_region)
+	# Use a new mesh on the next physics frame, not whenever a thread finishes.
+	NavigationServer3D.map_set_use_async_iterations(get_world_3d().navigation_map, false)
+	NavigationServer3D.region_set_use_async_iterations(_region.get_rid(), false)
 	restart()
 
 
@@ -123,7 +126,7 @@ func _update_plates(delta: float) -> void:
 		plate.down = down
 		plate.glow = move_toward(plate.glow, 1.0 if down else 0.0, delta * 3.0)
 		(plate.node as Node3D).position.y = plate.at.y - 0.05 * plate.glow
-		(plate.material as StandardMaterial3D).emission_energy_multiplier = lerpf(0.12, 1.5, plate.glow)
+		(plate.material as StandardMaterial3D).emission_energy_multiplier = lerpf(0.0, 2.2, plate.glow)
 		(plate.light as OmniLight3D).light_energy = plate.glow * 1.6
 
 
@@ -143,11 +146,12 @@ func bake() -> void:
 	for solid: Node3D in _solids:
 		if solid is Mover and (solid as Mover).moving:
 			continue
+		var at := (solid as Mover).at if solid is Mover else solid.position
 		var box := BoxMesh.new()
 		var size: Vector3 = solid.get_meta("size")
 		# Only the top slab matters for walking.
 		box.size = Vector3(size.x, 3.0, size.z)
-		source.add_faces(box.get_faces(), Transform3D(Basis.IDENTITY, solid.position + Vector3.UP * (size.y * 0.5 - 1.5)))
+		source.add_faces(box.get_faces(), Transform3D(Basis.IDENTITY, at + Vector3.UP * (size.y * 0.5 - 1.5)))
 	NavigationServer3D.bake_from_source_geometry_data(mesh, source)
 	_region.navigation_mesh = mesh
 	_repath_later()
@@ -172,7 +176,7 @@ func _build_block(body: PhysicsBody3D, box: Array, index: int) -> void:
 	var node := CollisionShape3D.new()
 	node.shape = shape
 	body.add_child(node)
-	body.add_child(_mesh(size, index * 31 + 5, Color(0.6, 0.6, 0.63)))
+	body.add_child(_mesh(size, index * 31 + 5, Color(0.5, 0.5, 0.52)))
 	add_child(body)
 	_solids.append(body)
 
@@ -180,7 +184,7 @@ func _build_block(body: PhysicsBody3D, box: Array, index: int) -> void:
 func _build_mover(spec: Dictionary, index: int) -> void:
 	var mover := Mover.new()
 	mover.plates = spec.plates
-	mover.speed = spec.get("speed", 5.0)
+	mover.speed = spec.get("speed", 8.0)
 	_build_block(mover, spec.box, index + 40)
 	mover.home = mover.position
 	mover.target = spec.to - Vector3(0, spec.box[4] * 0.5, 0)
@@ -200,7 +204,7 @@ func _mesh(size: Vector3, seed_value: int, tint: Color) -> MeshInstance3D:
 
 func _build_plate(spec: Dictionary) -> void:
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.12, 0.12, 0.15)
+	mat.albedo_color = Color(0.03, 0.03, 0.045)
 	mat.emission_enabled = true
 	mat.emission = Color(1.0, 0.98, 0.93)
 	var holder := Node3D.new()
@@ -225,7 +229,7 @@ func _build_plate(spec: Dictionary) -> void:
 
 
 func _build_exit() -> void:
-	var frame := Color(0.6, 0.6, 0.63)
+	var frame := Color(0.5, 0.5, 0.52)
 	for part: Array in [[Vector3(-1.35, 2.1, -0.9), Vector3(0.9, 4.2, 1.2)], [Vector3(1.35, 2.1, -0.9), Vector3(0.9, 4.2, 1.2)],
 			[Vector3(0, 4.7, -0.9), Vector3(3.6, 1.0, 1.2)]]:
 		var node := _mesh(part[1], int(part[0].x * 10.0) + 90, frame)
@@ -273,7 +277,7 @@ func _label(text: String, at: Vector3, height: float) -> void:
 func _build_scenery() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(data.name)
-	var tint := Color(0.5, 0.5, 0.56)
+	var tint := Color(0.42, 0.42, 0.46)
 	var left: float = data.boxes[0][0] - 26.0
 	var right: float = data.boxes[-1][0] + 26.0
 	var x := left

@@ -33,7 +33,7 @@ const ALL: Array[Dictionary] = [
 		text = "QUALCUNO TI SOLLEVA\nSEI SEMPRE TU",
 		boxes = [[-6, 0, 0, 18, 11, 8], [14, 6, 0, 12, 20, 8]],
 		plates = [{at = Vector3(-13, 0, 0)}],
-		movers = [{box = [5.5, 0, 0, 4.9, 9, 6], to = Vector3(5.5, 6, 0), plates = [0], speed = 3.0}],
+		movers = [{box = [5.5, 0, 0, 4.9, 9, 6], to = Vector3(5.5, 6, 0), plates = [0], speed = 4.5}],
 		solution = [["go", -13, 0, 0, 0.4], ["split"], ["go", 5.5, 0, 0, 6.5], ["go", 17.5, 6, 0, 0.0]],
 	},
 	{
@@ -43,7 +43,7 @@ const ALL: Array[Dictionary] = [
 		plates = [{at = Vector3(-15.5, 0, 0)}, {at = Vector3(4, 0, 3.5)}],
 		movers = [
 			{box = [-3, -9, 0, 5.9, 8, 5], to = Vector3(-3, 0, 0), plates = [0]},
-			{box = [11, 14, 0, 5.9, 6, 5], to = Vector3(11, 0, 0), plates = [1], speed = 7.0},
+			{box = [11, 14, 0, 5.9, 6, 5], to = Vector3(11, 0, 0), plates = [1], speed = 9.0},
 		],
 		solution = [["go", -15.5, 0, 0, 0.4], ["split"], ["go", -7.5, 0, 0, 4.0], ["go", 4, 0, 3.5, 0.4], ["split"],
 			["go", -7.5, 0, 0, 4.0], ["go", 6, 0, 0, 5.5], ["go", 21.5, 0, 0, 0.0]],
@@ -66,7 +66,7 @@ const ALL: Array[Dictionary] = [
 		boxes = [[-13, 0, 0, 20, 11, 8], [7, 5, 0, 10, 18, 11], [23, 5, 0, 10, 13, 8]],
 		plates = [{at = Vector3(-20, 0, 0)}, {at = Vector3(8.5, 5, 3.5)}],
 		movers = [
-			{box = [-0.5, 0, 0, 4.9, 9, 6], to = Vector3(-0.5, 5, 0), plates = [0], speed = 3.0},
+			{box = [-0.5, 0, 0, 4.9, 9, 6], to = Vector3(-0.5, 5, 0), plates = [0], speed = 4.5},
 			{box = [15, 5, -16, 5.9, 6, 5], to = Vector3(15, 5, 0), plates = [1]},
 		],
 		solution = [["go", -20, 0, 0, 0.4], ["split"], ["go", -0.5, 0, 0, 6.5], ["go", 8.5, 5, 3.5, 0.4], ["split"],

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Monolite</title>
+<meta name="claude:search" content="Monolite, un rompicapo 3D giocabile nel browser e sul telefono. Una piccola figura cammina tra enormi blocchi di cemento in luce e ombra e si sdoppia: gli echi ripetono i suoi passi e tengono premute le lastre che spostano i blocchi. Sette livelli, comandi a tocco o tastiera. Echo clone puzzle game, brutalist, bianco e nero, Godot.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+html, body { margin: 0; height: 100%; background: #0e0f17; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none }
+canvas { display: block; outline: none; touch-action: none }
+#load { position: fixed; inset: 0; display: grid; place-content: center; gap: 22px; justify-items: center; background: linear-gradient(#1b1d2b, #0e0f17); color: #eceef5; font: 600 34px/1.1 Jost, Futura, "Century Gothic", system-ui, sans-serif; letter-spacing: .16em; transition: opacity .9s; pointer-events: none }
+#load p { margin: 0; font-size: 16px; font-weight: 400; letter-spacing: .03em; max-width: 30ch; text-align: center; line-height: 1.45; color: #b9bdce }
+#bar { width: min(60vw, 260px); height: 4px; background: #34374a }
+#bar i { display: block; height: 100%; width: 0; background: #f7f6f1 }
+@media (prefers-reduced-motion: reduce) { #load { transition: none } }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Il tuo browser non supporta il canvas.</canvas>
+<div id="load" role="status">MONOLITE<div id="bar"><i></i></div><p id="note">Carico il cemento…</p></div>
+<script src="$GODOT_URL"></script>
+<script>
+{
+	const config = $GODOT_CONFIG;
+	const load = document.getElementById('load');
+	const note = document.getElementById('note');
+	const fill = document.querySelector('#bar i');
+	const fail = (text) => { note.textContent = text; };
+	const missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
+	if (missing.length) {
+		fail('Questo browser non può avviare il gioco: ' + missing.join(', '));
+	} else {
+		new Engine(config).startGame({
+			onProgress(done, total) {
+				if (total > 0) fill.style.width = Math.min(100, done / total * 100) + '%';
+				if (total > 0 && done >= total) note.textContent = 'Un attimo ancora…';
+			},
+		}).then(() => {
+			load.style.opacity = 0;
+			setTimeout(() => load.remove(), 1000);
+		}, (error) => fail('Il gioco non è partito: ' + (error && error.message || error)));
+	}
+}
+</script>
+</body>
+</html>
